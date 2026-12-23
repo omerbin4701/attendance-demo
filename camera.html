@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123a5a">
+<title>صلاحيات الكاميرا — نظام حضور الطلاب</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="./app.css?v=3">
+<script src="./theme.js?v=3"></script>
+<script src="./auth.js?v=3"></script>
+<script src="./nav.js?v=3"></script>
+<style>
+.camstate{display:grid;gap:8px;margin:0 0 4px}
+.csrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.csrow:last-child{border-bottom:0}
+.csrow .k{color:var(--muted);font-weight:600}
+.csrow .v{font-weight:800;text-align:left}
+.ok{color:var(--ok)}
+.bad{color:var(--bad)}
+.warn{color:var(--late)}
+.steps{margin:0;padding:0 18px 0 0;font-size:15.5px;line-height:1.9}
+.steps li{margin:0 0 6px}
+.steps b{color:var(--navy)}
+.pill{display:inline-block;background:#eef2f7;border:1px solid var(--line);border-radius:10px;padding:1px 8px;font-size:13.5px;font-weight:800;color:var(--navy);direction:ltr}
+.camwrap{position:relative;background:#000;border-radius:14px;overflow:hidden;margin:0 0 10px;display:none}
+.camwrap.on{display:block}
+video{width:100%;display:block;max-height:56vh;object-fit:cover}
+.camframe{position:absolute;inset:14% 12%;border:3px solid #38d39f;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.18)}
+.camhint{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}
+.camstat{font-size:13px;color:var(--muted);word-break:break-word}
+.btns{display:grid;gap:10px}
+@media(min-width:520px){.btns{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="schoolbar" id="schoolBar">
+    <div class="sb-line">نظام حضور الطلاب بالباركود</div>
+    <div class="sb-school">صلاحيات الكاميرا</div>
+    <div class="sb-desc">خطوات السماح بالكاميرا في الموبايل + اختبار سريع</div>
+    <span class="sb-gold"></span>
+  </div>
+
+  <h1 style="margin:0 0 6px">حالة الكاميرا على الجهاز ده</h1>
+  <div class="note" style="margin:0 0 14px">الصفحة دي بتقولك الكاميرا شغالة ولا لأ، وإيه الخطوات لو مش شغالة. جرّبها الأول قبل ما تمسح.</div>
+
+  <section>
+    <h2>الحالة دلوقتي</h2>
+    <div class="camstate">
+      <div class="csrow"><span class="k">الرابط آمن (HTTPS)</span><span class="v" id="stHttps">…</span></div>
+      <div class="csrow"><span class="k">المتصفح بيدعم فتح الكاميرا</span><span class="v" id="stGum">…</span></div>
+      <div class="csrow"><span class="k">إذن الكاميرا</span><span class="v" id="stPerm">…</span></div>
+      <div class="csrow"><span class="k">جوه تطبيق (فيسبوك / واتساب / انستجرام)</span><span class="v" id="stWv">…</span></div>
+      <div class="csrow"><span class="k">قارئ الباركود</span><span class="v" id="stReader">…</span></div>
+    </div>
+    <div class="note" id="permMsg" style="margin-top:10px"></div>
+  </section>
+
+  <section>
+    <h2>السماح بالكاميرا واختبارها</h2>
+    <div class="btns">
+      <button id="btnAsk" type="button">اسمح بالكاميرا</button>
+      <button id="btnTry" type="button" class="gray">جرّب الكاميرا</button>
+    </div>
+    <div class="camwrap" id="camWrap">
+      <video id="video" playsinline muted autoplay></video>
+      <div class="camframe"></div>
+      <div class="camhint">حط الباركود جوه المربع الأخضر</div>
+    </div>
+    <button id="btnStop" type="button" class="gray" style="display:none;width:100%">إيقاف الكاميرا</button>
+    <div class="note" id="camNote" style="margin-top:10px">لسه ماجربناش. اضغط «اسمح بالكاميرا» الأول.</div>
+    <div class="camstat" id="camStat"></div>
+  </section>
+
+  <section>
+    <h2>خطوات السماح — أندرويد (كروم)</h2>
+    <ol class="steps">
+      <li>افتح اللينك في <b>كروم</b> نفسه، مش جوه تطبيق تاني (فيسبوك / واتساب / ماسنجر).</li>
+      <li>لما تفتح صفحة المسح واضغط «تشغيل الكاميرا»، كروم هيطلعلك سؤال «السماح بالكاميرا؟» — اضغط <b>السماح</b>.</li>
+      <li>لو مظهرش السؤال أو ضغطت «حظر»: اضغط على <b>علامة القفل</b> (أو أيقونة الإعدادات) جنب عنوان الموقع فوق.</li>
+      <li>اختار <b>الأذونات</b> ← <b>الكاميرا</b> ← <b>السماح</b>.</li>
+      <li>اعمل <b>تحديث للصفحة</b> (السهم الدائري) وبعدين اضغط «تشغيل الكاميرا» تاني.</li>
+      <li>لو لسه مش شغالة: من إعدادات الموبايل ← التطبيقات ← كروم ← الأذونات ← الكاميرا ← <b>السماح</b>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>خطوات السماح — آيفون (سفاري)</h2>
+    <ol class="steps">
+      <li>افتح اللينك في <b>سفاري</b> (مش من جوه تطبيق تاني).</li>
+      <li>اضغط «تشغيل الكاميرا» ووافق على سؤال السماح.</li>
+      <li>لو رفضت قبل كده: من الشاشة الرئيسية ← <b>الإعدادات</b> ← <b>سفاري</b>.</li>
+      <li>انزل لتحت عند <b>الكاميرا</b> واختار <b>اسأل</b> أو <b>السماح</b>.</li>
+      <li>لو الصفحة جوه تطبيق: اضغط زرار المشاركة ← <b>فتح في سفاري</b>.</li>
+      <li>ارجع للصفحة واعمل تحديث، وبعدين «تشغيل الكاميرا».</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>لو الكاميرا لسه مش شغالة</h2>
+    <ul class="steps">
+      <li>لو انت فاتح اللينك من <b>فيسبوك / واتساب / انستجرام</b>: الكاميرا مش بتشتغل جوه التطبيقات دي. اضغط القائمة (⋮) واختار <b>فتح في كروم</b>.</li>
+      <li>لو الرسالة «الكاميرا مشغولة»: فيه تطبيق تاني فاتح الكاميرا — اقفله وجرب تاني.</li>
+      <li>لو الرسالة «مش مدعوم في المتصفح ده»: استخدم <b>كروم</b> على أندرويد أو <b>سفاري</b> على آيفون.</li>
+      <li>لو الكاميرا فتحت بس مش بتقرا: قرّب الكارت من الكاميرا، وخلّي الإضاءة كويسة، وامسح بالكارت في وضع أفقي.</li>
+      <li>وممكن دايمًا تكتب <b>كود الطالب</b> بإيدك أو تستخدم <b>الهاند سكنر</b> من صفحة المسح.</li>
+    </ul>
+    <div style="margin-top:12px"><a class="btn" href="./scan.html" style="display:inline-flex;text-decoration:none">رجوع لصفحة المسح</a></div>
+  </section>
+
+  <div class="note">البيانات والمواعيد اللي بتظهر في النسخة دي وهمية للعرض بس.</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" onerror="window.__zxingFailed=true;"></script>
+<script>
+(function () {
+  var PERM = 'unknown';
+  var SUPPORTED = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  var SECURE = (location.protocol === 'https:') || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  var stream = null, timer = null, running = false;
+  var det = null, zx = null, zxHints = null;
+  var attempts = 0, lastErr = '';
+
+  var elHttps = document.getElementById('stHttps');
+  var elGum = document.getElementById('stGum');
+  var elPerm = document.getElementById('stPerm');
+  var elWv = document.getElementById('stWv');
+  var elReader = document.getElementById('stReader');
+  var permMsg = document.getElementById('permMsg');
+  var camNote = document.getElementById('camNote');
+  var camStat = document.getElementById('camStat');
+  var wrap = document.getElementById('camWrap');
+  var vid = document.getElementById('video');
+  var btnAsk = document.getElementById('btnAsk');
+  var btnTry = document.getElementById('btnTry');
+  var btnStop = document.getElementById('btnStop');
+
+  function isWebview() {
+    var ua = navigator.userAgent || '';
+    return /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|Twitter|Line|TikTok/i.test(ua);
+  }
+
+  function setV(el, text, cls) {
+    el.textContent = text;
+    el.className = 'v' + (cls ? ' ' + cls : '');
+  }
+
+  function paintPerm() {
+    if (!SUPPORTED || !SECURE) {
+      setV(elPerm, 'غير مدعوم في المتصفح ده', 'bad');
+      permMsg.textContent = SECURE
+        ? 'المتصفح ده مش بيدعم فتح الكاميرا من صفحة ويب. استخدم كروم على أندرويد أو سفاري على آيفون.'
+        : 'اللينك لازم يبدأ بـ https عشان الكاميرا تشتغل.';
+      return;
+    }
+    if (PERM === 'granted') { setV(elPerm, 'مسموح', 'ok'); permMsg.textContent = 'تمام — الإذن مفتوح. اضغط «جرّب الكاميرا» وامسح كارت للتأكد.'; }
+    else if (PERM === 'denied') { setV(elPerm, 'مرفوض', 'bad'); permMsg.textContent = 'الإذن مرفوض. اتبع خطوات المتصفح اللي تحت (علامة القفل ← الأذونات ← الكاميرا ← السماح) وبعدين اعمل تحديث للصفحة.'; }
+    else if (PERM === 'prompt') { setV(elPerm, 'لسه ما اتسألش', 'warn'); permMsg.textContent = 'اضغط «اسمح بالكاميرا» وهيطلعلك سؤال السماح — اختار السماح.'; }
+    else { setV(elPerm, 'مش معروف', 'warn'); permMsg.textContent = 'المتصفح مش بيقولنا الإذن — اضغط «اسمح بالكاميرا» وهنعرف من النتيجة.'; }
+  }
+
+  function paintReaders() {
+    var bits = [];
+    if (det) bits.push('BarcodeDetector (code_128)');
+    if (zx) bits.push('ZXing (CODE_128)');
+    elReader.textContent = bits.length ? bits.join(' · ') : 'مفيش قارئ متاح';
+    elReader.className = 'v' + (bits.length ? ' ok' : ' bad');
+  }
+
+  function initReaders() {
+    det = null; zx = null;
+    if ('BarcodeDetector' in window) {
+      try { det = new window.BarcodeDetector({ formats: ['code_128'] }); } catch (e) { det = null; lastErr = 'BarcodeDetector: ' + (e && e.message); }
+    }
+    if (window.ZXing && window.ZXing.MultiFormatReader && window.ZXing.HTMLCanvasElementLuminanceSource) {
+      try {
+        zx = new window.ZXing.MultiFormatReader();
+        zxHints = new Map();
+        zxHints.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS, [window.ZXing.BarcodeFormat.CODE_128]);
+      } catch (e) { zx = null; lastErr = 'ZXing: ' + (e && e.message); }
+    }
+    paintReaders();
+  }
+
+  // الحالة الأولية
+  setV(elHttps, SECURE ? 'آمن' : 'مش آمن', SECURE ? 'ok' : 'bad');
+  setV(elGum, SUPPORTED ? 'مدعوم' : 'غير مدعوم في المتصفح ده', SUPPORTED ? 'ok' : 'bad');
+  setV(elWv, isWebview() ? 'آه — افتح في كروم' : 'لأ', isWebview() ? 'bad' : 'ok');
+  paintPerm();
+  initReaders();
+  if (window.__zxingFailed) { lastErr = 'مكتبة ZXing مش اتحمّلت'; }
+
+  if (navigator.permissions && navigator.permissions.query) {
+    try {
+      navigator.permissions.query({ name: 'camera' }).then(function (p) {
+        PERM = p.state;
+        paintPerm();
+        p.onchange = function () { PERM = p.state; paintPerm(); };
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function stopCam() {
+    running = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    if (stream) {
+      try { var t = stream.getTracks(); for (var i = 0; i < t.length; i++) t[i].stop(); } catch (e) {}
+      stream = null;
+    }
+    try { vid.srcObject = null; } catch (e) {}
+    wrap.className = 'camwrap';
+    btnStop.style.display = 'none';
+    camStat.textContent = 'الكاميرا متوقفة';
+  }
+
+  function errText(e) {
+    var n = (e && e.name) || '';
+    if (n === 'NotAllowedError' || n === 'SecurityError') return 'الإذن مرفوض — اتبع خطوات السماح اللي تحت';
+    if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'مفيش كاميرا متاحة على الجهاز ده';
+    if (n === 'NotReadableError' || n === 'AbortError') return 'الكاميرا مشغولة في تطبيق تاني — اقفله وجرب';
+    return 'مش قادر أفتح الكاميرا: ' + (n || (e && e.message) || 'خطأ غير معروف');
+  }
+
+  function openCam(then) {
+    if (!SUPPORTED || !SECURE) {
+      camNote.className = 'note err';
+      camNote.textContent = 'المتصفح ده مش بيدعم فتح الكاميرا من صفحة ويب. استخدم كروم على أندرويد أو سفاري على آيفون، أو اكتب الكود بإيدك.';
+      paintPerm();
+      return;
+    }
+    camNote.className = 'note';
+    camNote.textContent = 'بيفتح الكاميرا…';
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (s) {
+      stream = s;
+      PERM = 'granted'; paintPerm();
+      vid.srcObject = s;
+      wrap.className = 'camwrap on';
+      btnStop.style.display = 'inline-flex';
+      camNote.className = 'note ok';
+      camNote.textContent = 'الكاميرا فتحت. حط الباركود قدامها.';
+      camStat.textContent = 'بيدور على باركود…';
+      running = true;
+      if (then) then();
+    }).catch(function (e) {
+      camNote.className = 'note err';
+      camNote.textContent = errText(e);
+      if ((e && e.name) === 'NotAllowedError') { PERM = 'denied'; paintPerm(); }
+      stopCam();
+    });
+  }
+
+  function scanLoop() {
+    var cvs = document.createElement('canvas');
+    var ctx = cvs.getContext('2d');
+    var last = '';
+    timer = setInterval(function () {
+      if (!running || !stream) return;
+      attempts++;
+      if (!vid.videoWidth) { camStat.textContent = 'بيجهّز الصورة… محاولات: ' + attempts; return; }
+      cvs.width = vid.videoWidth; cvs.height = vid.videoHeight;
+      try { ctx.drawImage(vid, 0, 0, cvs.width, cvs.height); } catch (e) { return; }
+      var done = function (text) {
+        if (text && text !== last) {
+          last = text;
+          camStat.innerHTML = 'بيقرا باركود: <b>' + text.replace(/[<>&"]/g, '') + '</b> — الكاميرا والقراءة شغالين ✓';
+          camNote.className = 'note ok';
+          camNote.textContent = 'اتقرا كود ' + text + '. ارجع لصفحة المسح وامسح بيه.';
+          try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+        } else if (!text) {
+          camStat.textContent = 'مفيش باركود ظاهر في الصورة · محاولات: ' + attempts + (lastErr ? ' · ' + lastErr : '');
+        }
+      };
+      if (det && det.detect) {
+        det.detect(cvs).then(function (codes) {
+          if (codes && codes.length) done(codes[0].rawValue);
+          else if (zx) zxDecode(cvs, done); else done('');
+        }).catch(function () { if (zx) zxDecode(cvs, done); else done(''); });
+      } else if (zx) {
+        zxDecode(cvs, done);
+      } else {
+        camStat.textContent = 'مفيش قارئ باركود في المتصفح ده — استخدم الإدخال اليدوي أو الهاند سكنر';
+      }
+    }, 400);
+  }
+
+  function zxDecode(cvs, done) {
+    try {
+      var src = new window.ZXing.HTMLCanvasElementLuminanceSource(cvs);
+      var bmp = new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(src));
+      var res = zx.decode(bmp, zxHints);
+      done(res && res.getText ? res.getText() : '');
+    } catch (e) {
+      zx.reset();
+      done('');
+    }
+  }
+
+  btnAsk.addEventListener('click', function () {
+    openCam(function () { setTimeout(stopCam, 1200); });
+  });
+
+  btnTry.addEventListener('click', function () {
+    stopCam();
+    openCam(scanLoop);
+  });
+
+  btnStop.addEventListener('click', stopCam);
+
+  window.addEventListener('pagehide', stopCam);
+})();
+</script>
+</body>
+</html>
